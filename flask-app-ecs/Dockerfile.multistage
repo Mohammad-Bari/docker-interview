@@ -1,0 +1,37 @@
+# Stage 1
+# TAKE BASE IMAGE
+FROM python:3.14-slim AS builder
+
+# Create work directory inside contaioner
+WORKDIR /app
+
+#Copy the dependency file
+
+COPY requirements.txt .
+
+#INSTALL THE DEPENDECY
+RUN pip install -r requirements.txt --target /app/libraries
+
+
+# Copy the source code 
+COPY . .
+
+# python 3.14 works over here 
+
+
+
+
+# Stage 2
+
+FROM gcr.io/distroless/python3-debian13
+
+WORKDIR /app
+
+COPY --from=builder /app/libraries /app/libraries
+
+COPY --from=builder /app .
+
+ENV PYTHONPATH="/app/libraries"
+
+EXPOSE 80
+CMD ["run.py"]
